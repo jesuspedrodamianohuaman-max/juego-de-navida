@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1b1020">
+  <title>El laberinto de mi corazón</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <section id="loading" class="screen active">
+    <div class="loading-card">
+      <div class="loading-character-track">
+        <img
+          src="assets/characters/loading-navier-normalized.gif"
+          alt="Navier"
+          class="loading-character"
+          id="loadingCharacter"
+        >
+        <div class="loading-track">
+          <span id="loadingProgress"></span>
+        </div>
+      </div>
+      <p>Cargando… <span id="loadingPercent">0%</span></p>
+      <small>Para encontrar el tesoro de mi corazón</small>
+    </div>
+  </section>
+
+  <section id="welcome" class="screen">
+    <div class="welcome-card">
+      <div class="eyebrow">UNA AVENTURA PARA TI</div>
+
+      <img
+        class="welcome-main-avatar"
+        src="assets/characters/navier-presentacion.gif"
+        alt="Navier"
+      >
+
+      <h1>El laberinto<br>de mi corazón</h1>
+      <p>Diez pequeños tesoros te esperan en este jardín.</p>
+
+      <button id="play" class="primary">Comenzar ♥</button>
+      <button id="openCharacters" class="ghost">Personajes</button>
+    </div>
+  </section>
+
+  <section id="characters" class="screen">
+    <div class="panel character-panel">
+
+      <div class="eyebrow">ELIGE TU PERSONAJE</div>
+      <h2>¿Quién recorrerá el laberinto?</h2>
+
+      <div class="character-options">
+
+        <button
+          class="character-choice selected"
+          data-character="navier"
+          type="button"
+        >
+          <img
+            src="assets/characters/navier-presentacion.gif"
+            alt="Navier"
+          >
+          <strong>Navier</strong>
+          <small>Te indica una dirección en el laberinto.</small>
+          <span>2 ayudas disponibles</span>
+        </button>
+
+        <button
+          class="character-choice"
+          data-character="heinrey"
+          type="button"
+        >
+          <img
+            src="assets/characters/heinrey-presentacion.gif"
+            alt="Heinrey"
+          >
+          <strong>Heinrey</strong>
+          <small>Señala el cofre más cercano.</small>
+          <span>2 ayudas disponibles</span>
+        </button>
+
+      </div>
+
+      <div class="actions">
+        <button id="backWelcome" class="ghost">← Volver</button>
+        <button id="confirmCharacter" class="primary">
+          Continuar e ingresar ♥
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="game" class="screen game-screen">
+
+    <header class="game-header">
+      <div>
+        <span class="eyebrow">EL LABERINTO DE MI CORAZÓN</span>
+        <h2>Encuentra los diez tesoros ♥</h2>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggle" class="small-button">♫ Sonido</button>
+        <button id="toggle3d" class="small-button">Vista 3D</button>
+      </div>
+    </header>
+
+    <div id="viewport" class="viewport">
+      <canvas
+        id="world"
+        aria-label="Laberinto pixel art en forma de corazón"
+      ></canvas>
+
+      <div class="viewport-hint">
+        Desliza para explorar · Usa los controles para caminar
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <div class="control-row">
+
+      <section class="control-panel minimap-panel">
+        <div class="section-label">MAPA</div>
+        <canvas id="minimap" width="124" height="124"></canvas>
+        <small>Tu posición y los cofres</small>
+      </section>
+
+      <section class="control-panel movement-panel">
+        <div class="section-label">MOVIMIENTO</div>
+
+        <div class="dpad">
+          <span></span>
+          <button data-move="up" aria-label="Arriba">▲</button>
+          <span></span>
+
+          <button data-move="left" aria-label="Izquierda">◀</button>
+          <button id="heartSkill" class="heart-skill" aria-label="Usar ayuda">
+            ♥<small id="helpCount">2</small>
+          </button>
+          <button data-move="right" aria-label="Derecha">▶</button>
+
+          <span></span>
+          <button data-move="down" aria-label="Abajo">▼</button>
+          <span></span>
+        </div>
+      </section>
+
+      <section class="control-panel inventory-panel">
+        <div class="section-label">LLAVES</div>
+
+        <div class="key-count">
+          <b id="keyCount">0</b>
+          <span>/10</span>
+        </div>
+
+        <div id="keySlots" class="key-slots"></div>
+
+        <div id="doorStatus" class="door-status">
+          Salida bloqueada
+        </div>
+      </section>
+
+    </div>
+
+    <div
+      id="chestModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+
+        <button id="closeChest" class="close" aria-label="Cerrar">×</button>
+
+        <div class="eyebrow">UN PEQUEÑO TESORO</div>
+        <div class="letter-icon">✉</div>
+
+        <div
+          id="letterIllustration"
+          class="letter-illustration"
+          aria-hidden="true"
+        >♥</div>
+
+        <h3 id="letterTitle"></h3>
+        <p id="letterText"></p>
+
+        <button id="collectKey" class="primary">
+          Recoger llave ♥
+        </button>
+
+      </div>
+    </div>
+
+    <div
+      id="doorModal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-card">
+
+        <div class="letter-icon">♡</div>
+        <h3>La salida del corazón</h3>
+
+        <p id="doorMessage"></p>
+
+        <button id="openDoor" class="primary">
+          Retirar barrera ♥
+        </button>
+
+      </div>
+    </div>
+
+    <div id="ending" class="modal hidden ending-modal">
+
+      <video
+        id="endingVideo"
+        playsinline
+        preload="auto"
+      ></video>
+
+      <div id="endingFallback" class="ending-fallback hidden">
+        <h2>GAME WIN</h2>
+        <p>Te llevaste mi corazón ♥</p>
+        <button id="endingContinue" class="primary">
+          Continuar
+        </button>
+      </div>
+
+    </div>
+
+    <div id="win" class="modal hidden">
+      <div class="modal-card">
+
+        <div class="eyebrow">GAME WIN · JUEGO CULMINADO</div>
+        <div class="letter-icon">♥</div>
+
+        <h2>¡Llegaste a mi corazón!</h2>
+        <p>Encontraste cada uno de los pequeños tesoros.</p>
+
+        <button id="again" class="primary">
+          Volver al inicio
+        </button>
+
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+<script src="js/maze-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+
+</body>
+</html>

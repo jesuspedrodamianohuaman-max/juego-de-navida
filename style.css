@@ -1,0 +1,621 @@
+:root {
+  --bg: #1b1020;
+  --panel: #302039;
+  --ink: #fff1f7;
+  --muted: #d0aec0;
+  --pink: #ff79b5;
+  --gold: #ffdc83;
+  --line: #79516d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #1b1020;
+  color: var(--ink);
+  font-family: Inter, system-ui, Segoe UI, sans-serif;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    linear-gradient(#1b1020d9, #1b1020e8),
+    url('../assets/backgrounds/sakura-moon.webp') center/cover fixed;
+}
+
+button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.screen {
+  display: none;
+  min-height: 100dvh;
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen.active {
+  display: flex;
+}
+
+.welcome-card,
+.loading-card,
+.panel {
+  width: min(100%, 760px);
+  padding: clamp(20px, 4vw, 40px);
+  text-align: center;
+  background: linear-gradient(145deg, #3b2140f2, #241429f5);
+  border: 1px solid #8d5872;
+  border-radius: 26px;
+  box-shadow: 0 22px 70px #0008;
+}
+
+.eyebrow,
+.section-label {
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+  color: #f6a8ca;
+}
+
+/* Navier conserva únicamente la animación que ya tiene su GIF. */
+.welcome-main-avatar {
+  display: block;
+  width: min(96%, 500px);
+  height: clamp(250px, 43vh, 440px);
+  margin: 4px auto;
+  object-fit: contain;
+  filter: drop-shadow(0 15px 25px #0008);
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+h1 {
+  font: 700 clamp(1.45rem, 4vw, 2.2rem)/1.05 Georgia, serif;
+  margin: 5px 0;
+}
+
+h2 {
+  font: 700 clamp(1.35rem, 4vw, 2.1rem) Georgia, serif;
+  margin: 8px 0 12px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.primary,
+.ghost,
+.small-button {
+  padding: 11px 20px;
+  border-radius: 30px;
+  font-weight: 800;
+}
+
+.primary {
+  color: #42152d;
+  background: linear-gradient(135deg, #ffd4e6, #ff75b5);
+  box-shadow: 0 7px 22px #ff65a744;
+}
+
+.ghost,
+.small-button {
+  color: var(--ink);
+  background: #ffffff0c;
+  border: 1px solid #ffffff2b;
+}
+
+.welcome-card .primary {
+  display: block;
+  min-width: 180px;
+  margin: 12px auto 7px;
+}
+
+.character-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.character-choice {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  color: var(--ink);
+  background: #160e1d;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.character-choice.selected {
+  border: 2px solid var(--pink);
+  background: #542541;
+}
+
+.character-choice img {
+  width: 100%;
+  height: clamp(130px, 22vh, 210px);
+  object-fit: contain;
+}
+
+.character-choice small,
+.character-choice span {
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Carga horizontal: Navier avanza junto a la barra. */
+.loading-card {
+  max-width: 450px;
+}
+
+.loading-character-track {
+  position: relative;
+  width: 100%;
+  height: 95px;
+  margin: 15px auto 5px;
+}
+
+.loading-character {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  transform: translateX(0);
+  transition: left .45s ease;
+  z-index: 2;
+}
+
+.loading-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 9px;
+  margin: 0;
+  overflow: hidden;
+  background: #ffffff20;
+  border-radius: 20px;
+}
+
+.loading-track span {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff9ac8, #ffe4ee);
+  border-radius: inherit;
+  transition: width .45s ease;
+}
+
+/* A partir de aquí comienza la interfaz del laberinto. */
+.game-screen {
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  min-height: 100dvh;
+  padding: 10px;
+}
+
+.game-screen.active {
+  display: flex;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.game-header h2 {
+  font-size: clamp(1rem, 3vw, 1.45rem);
+  margin: 3px 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.small-button {
+  padding: 8px 11px;
+  font-size: .7rem;
+}
+
+.viewport {
+  position: relative;
+  width: min(100%, 760px);
+  height: min(57dvh, 760px);
+  min-height: 260px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #25352b;
+  border: 1px solid #79516d;
+  border-radius: 16px;
+  touch-action: none;
+  box-shadow: 0 12px 38px #0006;
+}
+
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.viewport-hint {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  padding: 5px 8px;
+  text-align: center;
+  font-size: .62rem;
+  color: #fff9;
+  background: #160d1bb8;
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.toast {
+  min-height: 17px;
+  text-align: center;
+  color: #ffb8d5;
+  font-size: .76rem;
+}
+
+.control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 7px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.control-panel {
+  min-width: 0;
+  padding: 8px 5px;
+  text-align: center;
+  background: linear-gradient(150deg, #35203a, #24152b);
+  border: 1px solid #64405a;
+  border-radius: 14px;
+}
+
+.section-label {
+  margin-bottom: 6px;
+  font-size: .61rem;
+}
+
+.minimap-panel canvas {
+  display: block;
+  width: min(100%, 124px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+  border: 1px solid #8d6582;
+  border-radius: 7px;
+  background: #211527;
+}
+
+.minimap-panel small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: .55rem;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(31px, 8vw, 43px));
+  grid-template-rows: repeat(3, clamp(29px, 7.5vw, 40px));
+  justify-content: center;
+  gap: 3px;
+}
+
+.dpad button {
+  color: #fff;
+  background: #59304d;
+  border: 1px solid #a35b82;
+  border-radius: 9px;
+  font-size: 1rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dpad button:active {
+  transform: scale(.95);
+  filter: brightness(1.2);
+}
+
+.dpad .heart-skill {
+  position: relative;
+  background: linear-gradient(140deg, #ff9ac8, #d62c7b);
+}
+
+.heart-skill small {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  padding: 1px 4px;
+  background: #4a1632;
+  border-radius: 8px;
+  font-size: .52rem;
+}
+
+.key-count {
+  color: var(--gold);
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+
+.key-count span {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.key-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  max-width: 100px;
+  margin: 7px auto;
+}
+
+.key-slots span {
+  height: 13px;
+  background: #ffffff12;
+  border: 1px solid #ffffff22;
+  border-radius: 4px;
+}
+
+.key-slots span.filled {
+  background: linear-gradient(135deg, #ffe6a4, #d99b37);
+  box-shadow: 0 0 7px #ffd77a77;
+}
+
+.door-status {
+  font-size: .58rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.modal {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #100813df;
+}
+
+.modal.hidden,
+.hidden {
+  display: none !important;
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 26px 20px;
+  text-align: center;
+  background: linear-gradient(145deg, #4b2948, #26152d);
+  border: 1px solid #a86b8d;
+  border-radius: 23px;
+  box-shadow: 0 24px 80px #0009;
+}
+
+.close {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+  color: white;
+  background: transparent;
+  font-size: 2rem;
+}
+
+.letter-icon {
+  margin: 8px;
+  color: #ffb4d1;
+  font-size: 2.5rem;
+}
+
+.modal-card h3 {
+  font: 700 1.6rem Georgia, serif;
+}
+
+.modal-card .primary {
+  margin-top: 10px;
+}
+
+.ending-modal {
+  padding: 0;
+  background: #08050b;
+}
+
+.ending-modal video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ending-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #100813;
+}
+
+@media (min-width: 760px) {
+  .game-screen {
+    padding: 14px;
+  }
+
+  .viewport {
+    height: min(58dvh, 650px);
+  }
+
+  .control-row {
+    grid-template-columns: 150px 1fr 150px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 40px);
+  }
+}
+
+@media (max-width: 560px) {
+  .screen {
+    padding: 10px;
+  }
+
+  .welcome-main-avatar {
+    height: clamp(230px, 40vh, 350px);
+  }
+
+  .game-screen {
+    padding: 7px;
+    gap: 5px;
+  }
+
+  .game-header {
+    align-items: center;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .small-button {
+    padding: 6px 9px;
+  }
+
+  .viewport {
+    width: 100%;
+    height: clamp(245px, 48dvh, 440px);
+    min-height: 245px;
+    border-radius: 12px;
+  }
+
+  .control-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .control-panel {
+    padding: 7px 3px;
+  }
+
+  .minimap-panel canvas {
+    width: min(100%, 105px);
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, clamp(29px, 9vw, 39px));
+    grid-template-rows: repeat(3, clamp(27px, 8vw, 36px));
+    gap: 2px;
+  }
+
+  .key-count {
+    font-size: 1.2rem;
+  }
+
+  .key-slots {
+    max-width: 82px;
+    gap: 2px;
+  }
+
+  .key-slots span {
+    height: 11px;
+  }
+
+  .door-status {
+    font-size: .52rem;
+  }
+
+  .viewport-hint {
+    font-size: .55rem;
+  }
+
+  .character-options {
+    gap: 7px;
+  }
+
+  .character-choice {
+    padding: 8px;
+  }
+
+  .character-choice img {
+    height: clamp(120px, 18vh, 160px);
+  }
+
+  .actions > * {
+    flex: 1;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .game-screen {
+    min-height: 100vh;
+  }
+
+  .viewport {
+    height: 48vh;
+    min-height: 180px;
+  }
+
+  .control-row {
+    max-width: 560px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 30px);
+    grid-template-rows: repeat(3, 26px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
